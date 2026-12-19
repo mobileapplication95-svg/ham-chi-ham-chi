@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#dc2626" id="metaThemeColor" />
+  <title>ห้ามชี้ห้ามฉี่ - เกมไพ่วงเพื่อน</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-soft: #f1f5f9;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #dc2626;
+      --primary-hover: #b91c1c;
+      --primary-soft: #fef2f2;
+      --primary-border: #fecaca;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --radius: 16px;
+    }
+
+    [data-theme="dark"] {
+      --bg: #09090b;
+      --surface: #18181b;
+      --surface-soft: #27272a;
+      --text: #f4f4f5;
+      --muted: #a1a1aa;
+      --border: #27272a;
+      --primary: #ef4444;
+      --primary-hover: #dc2626;
+      --primary-soft: rgba(239, 68, 68, 0.14);
+      --primary-border: rgba(239, 68, 68, 0.35);
+      --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", "Sarabun", sans-serif;
+      line-height: 1.5;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .app {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100dvh;
+      padding: 14px 16px calc(92px + env(safe-area-inset-bottom));
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--primary);
+    }
+
+    .brand p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      height: 38px;
+      min-width: 38px;
+      padding: 0 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.96);
+    }
+
+    .icon-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    .icon-btn.danger-confirm {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Golden rule banner */
+    .golden-rule {
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      color: var(--primary);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+
+    /* Card Box */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+    }
+
+    /* Stats Row */
+    .stats-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .pill-primary {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+      color: var(--primary);
+    }
+
+    /* Active Reminders */
+    .reminders-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+    }
+
+    .reminders-head span {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .reminder-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .rem-chip {
+      background: var(--surface-soft);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+
+    .rem-chip strong {
+      display: block;
+      font-size: 11px;
+      color: var(--primary);
+      margin-bottom: 2px;
+    }
+
+    .rem-chip span {
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    .k-rule-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .k-rule-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--primary-soft);
+      border: 1px solid var(--primary-border);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+    }
+
+    .k-rule-item button {
+      border: none;
+      background: transparent;
+      color: var(--primary);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0 4px;
+      line-height: 1;
+    }
+
+    .inline-form {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 16px; /* ป้องกัน iOS Safari ซูมอัตโนมัติ */
+      outline: none;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: var(--primary);
+      background: var(--surface);
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: 14px;
+      padding: 13px 16px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 12.5px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* 3D Playing Card */
+    .card-scene {
+      width: 210px;
+      height: 286px;
+      margin: 6px auto 14px;
+      perspective: 1000px;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card-inner.is-flipped {
+      transform: rotateY(180deg);
+    }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      overflow: hidden;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.18);
+    }
+
+    .card-back-design {
+      background: #dc2626;
+      border: 6px solid #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      text-align: center;
+      padding: 18px;
+      background-image:
+        repeating-linear-gradient(
+          45deg,
+          rgba(255, 255, 255, 0.08) 0,
+          rgba(255, 255, 255, 0.08) 10px,
+          transparent 10px,
+          transparent 20px
+        );
+    }
+
+    .card-back-badge {
+      background: rgba(255, 255, 255, 0.18);
+      border: 2px solid rgba(255, 255, 255, 0.65);
+      border-radius: 16px;
+      padding: 18px 14px;
+      width: 100%;
+    }
+
+    .card-back-badge .emblem {
+      font-size: 38px;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    .card-back-badge strong {
+      display: block;
+      font-size: 16px;
+      letter-spacing: 0.01em;
+    }
+
+    .card-back-badge span {
+      display: block;
+      font-size: 12px;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+
+    .card-face-up {
+      transform: rotateY(180deg);
+      background: #ffffff;
+      color: #18181b;
+      border: 1px solid #e2e8f0;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .card-face-up.is-red {
+      color: #dc2626;
+    }
+
+    .card-corner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 34px;
+      line-height: 1.05;
+    }
+
+    .card-corner.bottom {
+      align-self: flex-end;
+      transform: rotate(180deg);
+    }
+
+    .card-corner .rank {
+      font-size: 28px;
+      font-weight: 800;
+    }
+
+    .card-corner .suit {
+      font-size: 20px;
+    }
+
+    .card-center {
+      font-size: 86px;
+      line-height: 1;
+      text-align: center;
+    }
+
+    /* Rule Reveal Box */
+    .rule-box {
+      text-align: center;
+    }
+
+    .rule-meta {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-wrap: wrap;
+    }
+
+    .rule-rank-pill {
+      display: inline-block;
+      background: var(--primary);
+      color: #ffffff;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    .rule-drawer {
+      font-size: 12.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .rule-title {
+      margin: 4px 0 6px;
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .rule-desc {
+      margin: 0;
+      font-size: 14.5px;
+      color: var(--muted);
+    }
+
+    .play-actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* Players & History Lists */
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-soft);
+      border: 1px solid transparent;
+    }
+
+    .list-item.is-turn {
+      background: var(--primary-soft);
+      border-color: var(--primary-border);
+    }
+
+    .player-main {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    .player-name {
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .mini-badge {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .history-card-badge {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      line-height: 1.05;
+      color: #18181b;
+      flex-shrink: 0;
+    }
+
+    .history-card-badge.is-red {
+      color: #dc2626;
+    }
+
+    .history-body {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .history-body strong {
+      display: block;
+      font-size: 14px;
+    }
+
+    .history-body span {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Rules Editor */
+    .rule-edit-item {
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      border-radius: 14px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .rule-edit-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .rule-edit-rank {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--primary);
+      color: #ffffff;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .rule-edit-item textarea {
+      margin-top: 8px;
+      resize: vertical;
+    }
+
+    .sticky-form-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      font-size: 13.5px;
+      padding: 20px 10px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 8px calc(8px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 6px 4px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .tab-btn.active {
+      color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: #18181b;
+      color: #ffffff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="header">
+      <div class="brand">
+        <h1>ห้ามชี้ห้ามฉี่</h1>
+        <p>สำรับไพ่วงเพื่อน 52 ใบ</p>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="btnWake" type="button" title="กันจอดับ" aria-label="กันจอดับ">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="7" y="2" width="10" height="20" rx="2"></rect>
+            <path d="M12 18h.01"></path>
+          </svg>
+        </button>
+        <button class="icon-btn" id="btnTheme" type="button" title="สลับโหมดสว่าง/มืด" aria-label="สลับโหมดสี"></button>
+        <button class="icon-btn" id="btnReset" type="button" title="สับไพ่เริ่มรอบใหม่">เริ่มใหม่</button>
+      </div>
+    </header>
+
+    <div class="golden-rule">
+      กฎเหล็ก: ห้ามชี้นิ้ว (กุม/หุบมือไว้) และห้ามไปเข้าห้องน้ำระหว่างเล่น
+    </div>
+
+    <!-- TAB: PLAY -->
+    <section id="tab-play">
+      <div class="stats-row">
+        <div class="pill">เหลือ <span id="deckCount">52</span>/52</div>
+        <div class="pill pill-primary">K เหลือ <span id="kCount">4</span> ใบ</div>
+        <div class="pill" id="turnBadge">คิวต่อไป: <span id="turnName">-</span></div>
+      </div>
+
+      <div class="panel">
+        <div class="reminders-head">
+          <span>ตัวช่วยจำระหว่างเกม</span>
+          <button class="btn btn-secondary btn-sm" id="btnToggleKForm" type="button">+ จดกฎ K</button>
+        </div>
+        <div class="reminder-grid">
+          <div class="rem-chip">
+            <strong>J · จับหน้า</strong>
+            <span id="remJack">ยังไม่มี</span>
+          </div>
+          <div class="rem-chip">
+            <strong>Q · แหม่มเพื่อนไม่คบ</strong>
+            <span id="remQueen">ยังไม่มี</span>
+          </div>
+        </div>
+        <div id="kRuleList" class="k-rule-list"></div>
+        <form id="kRuleForm" class="inline-form hidden">
+          <input type="text" id="kRuleInput" placeholder="เช่น ห้ามพูดคำว่า 'ครับ/ค่ะ'" maxlength="120" />
+          <button class="btn btn-primary btn-sm" type="submit">เพิ่ม</button>
+        </form>
+      </div>
+
+      <div class="card-scene" id="cardScene" role="button" tabindex="0" aria-label="กดเพื่อจั่วไพ่">
+        <div class="card-inner" id="cardInner">
+          <div class="card-face card-back-design">
+            <div class="card-back-badge">
+              <div class="emblem">♠ ♥ ♦ ♣</div>
+              <strong>แตะเพื่อจั่วไพ่</strong>
+              <span id="cardDeckHint">เหลือในกอง 52 ใบ</span>
+            </div>
+          </div>
+          <div class="card-face card-face-up" id="cardFaceUp">
+            <div class="card-corner top">
+              <span class="rank" id="cardRankTL">A</span>
+              <span class="suit" id="cardSuitTL">♠</span>
+            </div>
+            <div class="card-center" id="cardSuitCenter">♠</div>
+            <div class="card-corner bottom">
+              <span class="rank" id="cardRankBR">A</span>
+              <span class="suit" id="cardSuitBR">♠</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel rule-box" id="ruleBox">
+        <div class="rule-meta">
+          <span class="rule-rank-pill" id="ruleRankBadge">พร้อมเล่น</span>
+          <span class="rule-drawer" id="ruleDrawer"></span>
+        </div>
+        <h2 class="rule-title" id="ruleTitle">เริ่มจั่วไพ่ใบแรกเลย</h2>
+        <p class="rule-desc" id="ruleDesc">แตะที่หลังไพ่หรือกดปุ่มด้านล่างเพื่อเปิดไพ่สุ่ม 1 ใบจากสำรับ 52 ใบ</p>
+        <div style="margin-top: 10px;">
+          <button class="btn btn-secondary btn-sm hidden" id="btnQuickK" type="button">+ จดกฎสำหรับ K ใบถัดไป</button>
+        </div>
+      </div>
+
+      <div class="play-actions">
+        <button class="btn btn-primary" id="btnDraw" type="button">จั่วไพ่ใบแรก</button>
+        <button class="btn btn-secondary" id="btnUndo" type="button" disabled>ย้อนกลับ</button>
+      </div>
+    </section>
+
+    <!-- TAB: PLAYERS -->
+    <section id="tab-players" class="hidden">
+      <div class="panel">
+        <div class="section-head">
+          <h2>รายชื่อผู้เล่น (<span id="playerCount">0</span>)</h2>
+        </div>
+        <p style="margin: 0 0 10px; font-size: 12.5px; color: var(--muted);">
+          ใส่ชื่อตามลำดับที่นั่งในวง เกมจะสลับคิวให้ทุกครั้งที่จั่ว แตะที่ชื่อเพื่อข้ามคิวไปคนนั้นได้
+        </p>
+        <form id="playerForm" class="inline-form">
+          <input type="text" id="playerInput" placeholder="พิมพ์ชื่อเพื่อนแล้วกดเพิ่ม" maxlength="40" />
+          <button class="btn btn-primary btn-sm" type="submit">เพิ่ม</button>
+        </form>
+        <div id="playerList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- TAB: HISTORY -->
+    <section id="tab-history" class="hidden">
+      <div class="panel">
+        <div class="section-head">
+          <h2>ประวัติการจั่ว (<span id="historyCount">0</span>)</h2>
+          <button class="btn btn-secondary btn-sm" id="btnUndoHistory" type="button" disabled>ย้อนใบล่าสุด</button>
+        </div>
+        <div id="historyList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- TAB: RULES -->
+    <section id="tab-rules" class="hidden">
+      <div class="panel">
+        <div class="section-head">
+          <h2>แก้ไขกฎ A–K</h2>
+          <button class="btn btn-secondary btn-sm" id="btnResetRules" type="button">คืนค่าเริ่มต้น</button>
+        </div>
+        <p style="margin: 0 0 12px; font-size: 12.5px; color: var(--muted);">
+          แก้เป็นกฎวงตัวเองได้เลย ระบบจะบันทึกไว้ในเครื่องนี้ผ่าน localStorage
+        </p>
+        <form id="rulesForm">
+          <div id="rulesList"></div>
+          <div class="sticky-form-actions">
+            <button class="btn btn-primary btn-block" type="submit">บันทึกกฎทั้งหมด</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav" aria-label="เมนูหลัก">
+    <button class="tab-btn active" type="button" data-tab="play">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="3" width="12" height="18" rx="2"></rect>
+        <path d="M16 7l3 1a2 2 0 0 1 1 2.5L17 21"></path>
+      </svg>
+      <span>เล่น</span>
+    </button>
+    <button class="tab-btn" type="button" data-tab="players">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+        <circle cx="9" cy="7" r="4"></circle>
+        <path d="M22 21v-2a4 4 0 0 0-3-3.87"></path>
+        <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+      </svg>
+      <span>ผู้เล่น</span>
+    </button>
+    <button class="tab-btn" type="button" data-tab="history">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="9"></circle>
+        <path d="M12 7v5l3 3"></path>
+      </svg>
+      <span>ประวัติ</span>
+    </button>
+    <button class="tab-btn" type="button" data-tab="rules">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"></path>
+      </svg>
+      <span>กฎ A–K</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const STORAGE_KEY = 'ham_chi_ham_chi_v1';
+    const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
+    const SUITS = [
+      { sym: '♠', red: false },
+      { sym: '♥', red: true },
+      { sym: '♦', red: true },
+      { sym: '♣', red: false }
+    ];
+
+    const DEFAULT_RULES = {
+      A:  { title: 'โดนคนเดียว', desc: 'ผู้ที่จั่วได้ใบนี้รับบทลงโทษคนเดียวทันที' },
+      2:  { title: 'หาเพื่อนโดนด้วย 1 คน', desc: 'เลือกเพื่อนในวง 1 คนมารับบทลงโทษพร้อมกัน (ห้ามชี้นิ้วนะ เรียกชื่อเอา!)' },
+      3:  { title: 'หาเพื่อนโดนด้วย 2 คน', desc: 'เลือกเพื่อนในวง 2 คนมารับบทลงโทษพร้อมกัน (ห้ามชี้นิ้ว!)' },
+      4:  { title: 'เพื่อนฝั่งซ้ายโดน', desc: 'คนที่นั่งติดด้านซ้ายมือของผู้จั่วโดน' },
+      5:  { title: 'ห้าเฮฮา โดนทุกคน', desc: 'ทุกคนในวงโดนหมดพร้อมกัน' },
+      6:  { title: 'เพื่อนฝั่งขวาโดน', desc: 'คนที่นั่งติดด้านขวามือของผู้จั่วโดน' },
+      7:  { title: 'ดวลปอด', desc: 'ลากเสียงยาวแข่งกับคู่ประลองในวง ใครเสียงหมดก่อนหรือแพ้โดน' },
+      8:  { title: 'Relax', desc: 'ทุกคนพักผ่อนได้ตามอัธยาศัย' },
+      9:  { title: 'มินิเกม', desc: 'ผู้จั่วเปิดหรือคิดมินิเกมขึ้นมาเล่นในวง ใครแพ้โดน' },
+      10: { title: 'เลอะ', desc: 'โปะแป้งหน้าผู้ที่โดนตามที่ตกลงกัน' },
+      J:  { title: 'จับหน้า', desc: 'คนเป็นแจ็คจับหน้าเมื่อไร ทุกคนต้องจับตาม คนสุดท้ายโดน' },
+      Q:  { title: 'แหม่มเพื่อนไม่คบ', desc: 'ห้ามคุยหรือตอบคำถามของคนถือไพ่แหม่ม ใครเผลอตอบโดน' },
+      K:  { title: 'กฎราชา (K)', desc: 'ทำตามกฎที่ตกลงกันก่อนเริ่มเกม (ออกแล้วค่อยตั้งกฎเพิ่มสำหรับ K ใบถัดไป)' }
+    };
+
+    const cloneDefaultRules = () => JSON.parse(JSON.stringify(DEFAULT_RULES));
+
+    function createShuffledDeck() {
+      const deck = [];
+      for (const suit of SUITS) {
+        for (const rank of RANKS) {
+          deck.push({ rank, sym: suit.sym, red: suit.red });
+        }
+      }
+      // Fisher-Yates shuffle
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+      return deck;
+    }
+
+    function createInitialState() {
+      return {
+        theme: 'light',
+        deck: createShuffledDeck(),
+        currentCard: null,
+        history: [],
+        players: [],
+        turnIndex: 0,
+        rules: cloneDefaultRules(),
+        reminders: {
+          jack: '',
+          queen: '',
+          kingRules: []
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        const rules = cloneDefaultRules();
+        if (parsed.rules && typeof parsed.rules === 'object') {
+          for (const r of RANKS) {
+            if (parsed.rules[r] && typeof parsed.rules[r].title === 'string') {
+              rules[r] = {
+                title: parsed.rules[r].title,
+                desc: typeof parsed.rules[r].desc === 'string' ? parsed.rules[r].desc : ''
+              };
+            }
+          }
+        }
+        const players = Array.isArray(parsed.players) ? parsed.players.filter(p => typeof p === 'string') : [];
+        const rawTurn = Number.isInteger(parsed.turnIndex) ? parsed.turnIndex : 0;
+        return {
+          theme: parsed.theme === 'dark' ? 'dark' : 'light',
+          deck: Array.isArray(parsed.deck) ? parsed.deck : createShuffledDeck(),
+          currentCard: parsed.currentCard || null,
+          history: Array.isArray(parsed.history) ? parsed.history : [],
+          players,
+          turnIndex: players.length ? (rawTurn % players.length + players.length) % players.length : 0,
+          rules,
+          reminders: {
+            jack: parsed.reminders && typeof parsed.reminders.jack === 'string' ? parsed.reminders.jack : '',
+            queen: parsed.reminders && typeof parsed.reminders.queen === 'string' ? parsed.reminders.queen : '',
+            kingRules: parsed.reminders && Array.isArray(parsed.reminders.kingRules) ? parsed.reminders.kingRules : []
+          }
+        };
+      } catch (_) {
+        return createInitialState();
+      }
+    }
+
+    let state = loadState();
+    let isAnimating = false;
+    let wakeLockSentinel = null;
+    let wakeLockDesired = false;
+    let toastTimer = null;
+    let resetConfirmTimer = null;
+    let resetRulesConfirmTimer = null;
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (_) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[ch]));
+    }
+
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    // Theme
+    function applyTheme(theme) {
+      state.theme = theme === 'dark' ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('metaThemeColor').setAttribute('content', state.theme === 'dark' ? '#09090b' : '#dc2626');
+      document.getElementById('btnTheme').innerHTML = state.theme === 'dark'
+        ? '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>'
+        : '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>';
+    }
+
+    // Wake Lock (ทำงานได้บน HTTPS หรือ localhost)
+    async function acquireWakeLock() {
+      if (!('wakeLock' in navigator)) {
+        showToast('เบราว์เซอร์นี้ไม่รองรับกันจอดับ (ต้องเปิดผ่าน https://)');
+        return false;
+      }
+      try {
+        wakeLockSentinel = await navigator.wakeLock.request('screen');
+        wakeLockSentinel.addEventListener('release', () => {
+          wakeLockSentinel = null;
+          if (!wakeLockDesired) updateWakeButton();
+        });
+        return true;
+      } catch (_) {
+        showToast('เปิดกันจอดับไม่ได้ (ต้องเปิดเว็บผ่าน https://)');
+        return false;
+      }
+    }
+
+    function updateWakeButton() {
+      const btn = document.getElementById('btnWake');
+      btn.classList.toggle('active', wakeLockDesired && Boolean(wakeLockSentinel));
+    }
+
+    async function toggleWakeLock() {
+      if (wakeLockDesired) {
+        wakeLockDesired = false;
+        if (wakeLockSentinel) {
+          try { await wakeLockSentinel.release(); } catch (_) {}
+        }
+        updateWakeButton();
+        showToast('ปิดโหมดกันจอดับแล้ว');
+      } else {
+        wakeLockDesired = true;
+        const ok = await acquireWakeLock();
+        if (!ok) wakeLockDesired = false;
+        else showToast('เปิดโหมดกันจอดับแล้ว');
+        updateWakeButton();
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && wakeLockDesired && !wakeLockSentinel) {
+        acquireWakeLock().then(updateWakeButton);
+      }
+    });
+
+    // Renderers
+    function renderCardFace(card) {
+      if (!card) return;
+      const face = document.getElementById('cardFaceUp');
+      face.classList.toggle('is-red', Boolean(card.red));
+      document.getElementById('cardRankTL').textContent = card.rank;
+      document.getElementById('cardSuitTL').textContent = card.sym;
+      document.getElementById('cardSuitCenter').textContent = card.sym;
+      document.getElementById('cardRankBR').textContent = card.rank;
+      document.getElementById('cardSuitBR').textContent = card.sym;
+    }
+
+    function renderPlayStatus() {
+      const remaining = state.deck.length;
+      const remainingK = state.deck.filter(c => c.rank === 'K').length;
+      document.getElementById('deckCount').textContent = remaining;
+      document.getElementById('kCount').textContent = remainingK;
+      document.getElementById('cardDeckHint').textContent =
+        remaining > 0 ? `เหลือในกอง ${remaining} ใบ` : 'ไพ่หมดสำรับแล้ว';
+
+      const turnBadge = document.getElementById('turnBadge');
+      if (state.players.length > 0) {
+        turnBadge.classList.remove('hidden');
+        document.getElementById('turnName').textContent = state.players[state.turnIndex];
+      } else {
+        turnBadge.classList.add('hidden');
+      }
+
+      const btnDraw = document.getElementById('btnDraw');
+      if (remaining === 0) {
+        btnDraw.textContent = 'หมดสำรับ · สับไพ่เริ่มใหม่';
+      } else if (!state.currentCard) {
+        btnDraw.textContent = 'จั่วไพ่ใบแรก';
+      } else {
+        btnDraw.textContent = `จั่วไพ่ใบต่อไป (${remaining})`;
+      }
+
+      const canUndo = state.history.length > 0;
+      document.getElementById('btnUndo').disabled = !canUndo;
+      document.getElementById('btnUndoHistory').disabled = !canUndo;
+    }
+
+    function renderReminders() {
+      document.getElementById('remJack').textContent = state.reminders.jack || 'ยังไม่มี';
+      document.getElementById('remQueen').textContent = state.reminders.queen || 'ยังไม่มี';
+      const list = document.getElementById('kRuleList');
+      if (state.reminders.kingRules.length === 0) {
+        list.innerHTML = '';
+        return;
+      }
+      list.innerHTML = state.reminders.kingRules
+        .map((rule, idx) => `
+          <div class="k-rule-item">
+            <span><strong>K${idx + 1}:</strong> ${escapeHtml(rule)}</span>
+            <button type="button" data-del-k="${idx}" aria-label="ลบกฎ K">×</button>
+          </div>
+        `).join('');
+    }
+
+    function renderRuleBox() {
+      const rankBadge = document.getElementById('ruleRankBadge');
+      const drawer = document.getElementById('ruleDrawer');
+      const title = document.getElementById('ruleTitle');
+      const desc = document.getElementById('ruleDesc');
+      const btnQuickK = document.getElementById('btnQuickK');
+
+      if (!state.currentCard) {
+        rankBadge.textContent = 'พร้อมเล่น';
+        drawer.textContent = '';
+        title.textContent = 'เริ่มจั่วไพ่ใบแรกเลย';
+        desc.textContent = 'แตะที่หลังไพ่หรือกดปุ่มด้านล่างเพื่อสุ่มไพ่จากสำรับ 52 ใบ';
+        btnQuickK.classList.add('hidden');
+        return;
+      }
+
+      const rule = state.rules[state.currentCard.rank] || { title: '-', desc: '' };
+      rankBadge.textContent = `${state.currentCard.rank} ${state.currentCard.sym}`;
+      drawer.textContent = `จั่วโดย: ${state.currentCard.drawer}`;
+      title.textContent = rule.title;
+      desc.textContent = rule.desc;
+      btnQuickK.classList.toggle('hidden', state.currentCard.rank !== 'K');
+    }
+
+    function renderPlayers() {
+      document.getElementById('playerCount').textContent = state.players.length;
+      const list = document.getElementById('playerList');
+      if (state.players.length === 0) {
+        list.innerHTML = '<div class="empty-state">ยังไม่มีรายชื่อผู้เล่น (เล่นแบบไม่ใส่ชื่อก็ได้)</div>';
+        return;
+      }
+      list.innerHTML = state.players.map((name, idx) => {
+        const isTurn = idx === state.turnIndex;
+        return `
+          <div class="list-item ${isTurn ? 'is-turn' : ''}">
+            <div class="player-main" data-set-turn="${idx}">
+              <span class="player-name">${idx + 1}. ${escapeHtml(name)}</span>
+              ${isTurn ? '<span class="mini-badge">คิวถัดไป</span>' : ''}
+            </div>
+            <button class="btn btn-secondary btn-sm" type="button" data-del-player="${idx}">ลบ</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderHistory() {
+      document.getElementById('historyCount').textContent = state.history.length;
+      const list = document.getElementById('historyList');
+      if (state.history.length === 0) {
+        list.innerHTML = '<div class="empty-state">ยังไม่มีไพ่ที่ถูกจั่วในรอบนี้</div>';
+        return;
+      }
+      list.innerHTML = state.history.map(item => {
+        const rule = state.rules[item.rank] || { title: '-' };
+        return `
+          <div class="list-item">
+            <div class="history-card-badge ${item.red ? 'is-red' : ''}">
+              <span>${escapeHtml(item.rank)}</span>
+              <span>${escapeHtml(item.sym)}</span>
+            </div>
+            <div class="history-body">
+              <strong>${escapeHtml(rule.title)}</strong>
+              <span>ตาที่ ${item.turn} · ${escapeHtml(item.drawer)}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRuleEditor() {
+      const container = document.getElementById('rulesList');
+      container.innerHTML = RANKS.map(rank => {
+        const rule = state.rules[rank];
+        return `
+          <div class="rule-edit-item">
+            <div class="rule-edit-head">
+              <div class="rule-edit-rank">${rank}</div>
+              <input type="text" data-rank="${rank}" data-field="title" value="${escapeHtml(rule.title)}" placeholder="ชื่อกฎ" maxlength="60" />
+            </div>
+            <textarea rows="2" data-rank="${rank}" data-field="desc" placeholder="คำอธิบายกฎ">${escapeHtml(rule.desc)}</textarea>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAllStatus() {
+      renderPlayStatus();
+      renderReminders();
+      renderRuleBox();
+      renderPlayers();
+      renderHistory();
+    }
+
+    // Actions
+    function drawCard() {
+      if (isAnimating) return;
+      if (state.deck.length === 0) {
+        resetGame();
+        return;
+      }
+
+      const executeDraw = () => {
+        const card = state.deck.pop();
+        const turnNum = state.history.length + 1;
+        const hasPlayers = state.players.length > 0;
+        const drawer = hasPlayers ? state.players[state.turnIndex] : `ตาที่ ${turnNum}`;
+
+        state.currentCard = { ...card, drawer, turn: turnNum };
+        state.history.unshift(state.currentCard);
+
+        if (card.rank === 'J') state.reminders.jack = drawer;
+        if (card.rank === 'Q') state.reminders.queen = drawer;
+        if (card.rank === 'K') {
+          document.getElementById('kRuleForm').classList.remove('hidden');
+        }
+
+        if (hasPlayers) {
+          state.turnIndex = (state.turnIndex + 1) % state.players.length;
+        }
+
+        saveState();
+        renderCardFace(state.currentCard);
+        renderAllStatus();
+      };
+
+      const cardInner = document.getElementById('cardInner');
+      if (cardInner.classList.contains('is-flipped')) {
+        isAnimating = true;
+        cardInner.classList.remove('is-flipped');
+        setTimeout(() => {
+          executeDraw();
+          void cardInner.offsetWidth;
+          cardInner.classList.add('is-flipped');
+          setTimeout(() => { isAnimating = false; }, 460);
+        }, 230);
+      } else {
+        isAnimating = true;
+        executeDraw();
+        requestAnimationFrame(() => cardInner.classList.add('is-flipped'));
+        setTimeout(() => { isAnimating = false; }, 460);
+      }
+    }
+
+    function undoLastDraw() {
+      if (isAnimating || state.history.length === 0) return;
+      const undone = state.history.shift();
+      state.deck.push({ rank: undone.rank, sym: undone.sym, red: undone.red });
+      state.currentCard = state.history[0] || null;
+
+      // อัปเดตคนถือ J / Q จากประวัติที่เหลือล่าสุด
+      const lastJ = state.history.find(h => h.rank === 'J');
+      const lastQ = state.history.find(h => h.rank === 'Q');
+      state.reminders.jack = lastJ ? lastJ.drawer : '';
+      state.reminders.queen = lastQ ? lastQ.drawer : '';
+
+      if (state.players.length > 0) {
+        state.turnIndex = (state.turnIndex - 1 + state.players.length) % state.players.length;
+      }
+
+      const cardInner = document.getElementById('cardInner');
+      if (state.currentCard) {
+        renderCardFace(state.currentCard);
+        cardInner.classList.add('is-flipped');
+      } else {
+        cardInner.classList.remove('is-flipped');
+      }
+
+      saveState();
+      renderAllStatus();
+      showToast(`ย้อนไพ่ ${undone.rank}${undone.sym} กลับกองแล้ว`);
+    }
+
+    function resetGame() {
+      state.deck = createShuffledDeck();
+      state.currentCard = null;
+      state.history = [];
+      state.turnIndex = 0;
+      state.reminders = { jack: '', queen: '', kingRules: [] };
+      document.getElementById('cardInner').classList.remove('is-flipped');
+      document.getElementById('kRuleForm').classList.add('hidden');
+      saveState();
+      renderAllStatus();
+      showToast('สับไพ่ 52 ใบใหม่พร้อมเล่นแล้ว');
+    }
+
+    // Event bindings
+    document.getElementById('btnTheme').addEventListener('click', () => {
+      applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+      saveState();
+    });
+
+    document.getElementById('btnWake').addEventListener('click', toggleWakeLock);
+
+    document.getElementById('btnReset').addEventListener('click', (e) => {
+      const btn = e.currentTarget;
+      if (state.history.length === 0) {
+        resetGame();
+        return;
+      }
+      if (btn.classList.contains('danger-confirm')) {
+        clearTimeout(resetConfirmTimer);
+        btn.classList.remove('danger-confirm');
+        btn.textContent = 'เริ่มใหม่';
+        resetGame();
+      } else {
+        btn.classList.add('danger-confirm');
+        btn.textContent = 'กดยืนยัน';
+        resetConfirmTimer = setTimeout(() => {
+          btn.classList.remove('danger-confirm');
+          btn.textContent = 'เริ่มใหม่';
+        }, 3000);
+      }
+    });
+
+    document.getElementById('cardScene').addEventListener('click', drawCard);
+    document.getElementById('cardScene').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        drawCard();
+      }
+    });
+    document.getElementById('btnDraw').addEventListener('click', drawCard);
+    document.getElementById('btnUndo').addEventListener('click', undoLastDraw);
+    document.getElementById('btnUndoHistory').addEventListener('click', undoLastDraw);
+
+    // K Rules
+    document.getElementById('btnToggleKForm').addEventListener('click', () => {
+      document.getElementById('kRuleForm').classList.toggle('hidden');
+    });
+    document.getElementById('btnQuickK').addEventListener('click', () => {
+      const form = document.getElementById('kRuleForm');
+      form.classList.remove('hidden');
+      document.getElementById('kRuleInput').focus();
+    });
+    document.getElementById('kRuleForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('kRuleInput');
+      const val = input.value.trim();
+      if (!val) return;
+      state.reminders.kingRules.push(val);
+      input.value = '';
+      saveState();
+      renderReminders();
+      showToast('จดกฎ K เพิ่มแล้ว');
+    });
+    document.getElementById('kRuleList').addEventListener('click', (e) => {
+      const idx = e.target.getAttribute('data-del-k');
+      if (idx === null) return;
+      state.reminders.kingRules.splice(Number(idx), 1);
+      saveState();
+      renderReminders();
+    });
+
+    // Players
+    document.getElementById('playerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('playerInput');
+      const name = input.value.trim();
+      if (!name) return;
+      state.players.push(name);
+      input.value = '';
+      saveState();
+      renderPlayers();
+      renderPlayStatus();
+    });
+    document.getElementById('playerList').addEventListener('click', (e) => {
+      const delIdx = e.target.getAttribute('data-del-player');
+      if (delIdx !== null) {
+        const idx = Number(delIdx);
+        state.players.splice(idx, 1);
+        if (state.players.length === 0) {
+          state.turnIndex = 0;
+        } else if (idx < state.turnIndex) {
+          state.turnIndex -= 1;
+        } else {
+          state.turnIndex = state.turnIndex % state.players.length;
+        }
+        saveState();
+        renderPlayers();
+        renderPlayStatus();
+        return;
+      }
+      const turnTarget = e.target.closest('[data-set-turn]');
+      if (turnTarget) {
+        state.turnIndex = Number(turnTarget.getAttribute('data-set-turn'));
+        saveState();
+        renderPlayers();
+        renderPlayStatus();
+        showToast(`ตั้งคิวถัดไปเป็น ${state.players[state.turnIndex]}`);
+      }
+    });
+
+    // Rules editor
+    document.getElementById('rulesForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fields = document.querySelectorAll('#rulesList [data-rank]');
+      fields.forEach(el => {
+        const rank = el.getAttribute('data-rank');
+        const field = el.getAttribute('data-field');
+        const val = el.value.trim();
+        if (field === 'title') {
+          state.rules[rank].title = val || DEFAULT_RULES[rank].title;
+        } else {
+          state.rules[rank].desc = val;
+        }
+      });
+      saveState();
+      renderRuleEditor();
+      renderRuleBox();
+      renderHistory();
+      showToast('บันทึกกฎ A–K เรียบร้อย');
+    });
+
+    document.getElementById('btnResetRules').addEventListener('click', (e) => {
+      const btn = e.currentTarget;
+      if (btn.classList.contains('danger-confirm')) {
+        clearTimeout(resetRulesConfirmTimer);
+        btn.classList.remove('danger-confirm');
+        btn.textContent = 'คืนค่าเริ่มต้น';
+        state.rules = cloneDefaultRules();
+        saveState();
+        renderRuleEditor();
+        renderRuleBox();
+        renderHistory();
+        showToast('คืนค่ากฎเริ่มต้นแล้ว');
+      } else {
+        btn.classList.add('danger-confirm');
+        btn.textContent = 'กดยืนยัน';
+        resetRulesConfirmTimer = setTimeout(() => {
+          btn.classList.remove('danger-confirm');
+          btn.textContent = 'คืนค่าเริ่มต้น';
+        }, 3000);
+      }
+    });
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b === btn));
+        ['play', 'players', 'history', 'rules'].forEach(name => {
+          document.getElementById(`tab-${name}`).classList.toggle('hidden', name !== target);
+        });
+      });
+    });
+
+    // Init
+    applyTheme(state.theme);
+    renderRuleEditor();
+    if (state.currentCard) {
+      renderCardFace(state.currentCard);
+      const inner = document.getElementById('cardInner');
+      inner.style.transition = 'none';
+      inner.classList.add('is-flipped');
+      void inner.offsetWidth;
+      inner.style.transition = '';
+    }
+    renderAllStatus();
+  </script>
+</body>
+</html>
